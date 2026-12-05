@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Class Info — akses publik view-only, tulis hanya untuk pemilik.
+// Ganti email di function isOwner() bila email pemilik berubah.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'nezus.official.01@gmail.com';
+    }
+
+    match /courses/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    match /tasks/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    match /resources/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    match /announcements/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    // Tidak ada koleksi lain yang bisa diakses klien.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
